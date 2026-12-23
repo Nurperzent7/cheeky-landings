@@ -7203,58 +7203,31 @@ document.querySelectorAll('.mi-anim').forEach(function(e){io.observe(e);});}else
   }
   const consentBody = ()=>({consent:true, consentPrefilled:C3.prefilled && !C3.touched});
 
-  /* Stripe: Elements are created when the window opens (wallet buttons need a moment), mounted when step 3 is first shown */
+  /* PAY-START: the payment code is in /lp/cheeky-pay.v1.js (one file for all landings). Do not edit or remove this block, #c3PayBox, #c3Express, #c3Or, #c3Card */
+  const PAY_SRC = "/lp/cheeky-pay.v1.js";
+  const payHooks = {
+    loadCfg, totalCents, order, handlePay, backToEmail, beacon, successUrl:ref=>successUrl(ref), generic:GENERIC, accent:"#0f8a65",
+    email:()=>C3.leadEmail || C3.email || "", hasLead:()=>!!C3.leadEmail, canPay:()=>consentOk(),
+    setError:(on,msg)=>setErr(payErr,on,msg)
+  };
+  function loadPay(){
+    return new Promise((ok,no)=>{
+      if(window.CheekyPay) return ok();
+      const s = document.createElement("script"); s.src = PAY_SRC; s.async = true;
+      s.onload = ()=>window.CheekyPay ? ok() : no(new Error(PAY_SRC+" is broken"));
+      s.onerror = ()=>{ s.remove(); no(new Error(PAY_SRC+" did not load")); };
+      document.head.appendChild(s);
+    });
+  }
   function startStripe(){
-    if(C3.stripeP) return C3.stripeP;
-    C3.stripeP = (async()=>{
-      const cfg = await loadCfg(); if(!cfg || !cfg.publishableKey) return null;
-      await new Promise((ok,no)=>{
-        if(window.Stripe) return ok();
-        const s = document.createElement("script"); s.src = "https://js.stripe.com/v3/"; s.async = true; s.onload = ok; s.onerror = ()=>no(new Error("Stripe.js did not load"));
-        document.head.appendChild(s);
-      });
-      const stripe = window.Stripe(cfg.publishableKey);
-      const amount = totalCents();
-      const elements = stripe.elements({
-        locale:"en", mode:"payment", amount, currency:"usd", setupFutureUsage:"off_session", paymentMethodTypes:["card","link"],
-        appearance:{ variables:{ colorPrimary:"#0f8a65", colorText:"#262626", colorDanger:"#b42318", fontFamily:"system-ui, -apple-system, 'Segoe UI', sans-serif", borderRadius:"10px", spacingUnit:"4px" },
-          rules:{ ".Input":{ border:"1px solid #d9cfd0", boxShadow:"0 1px 2px rgba(27,33,56,.04)" }, ".Input:focus":{ border:"1px solid #0f8a65", boxShadow:"0 0 0 1px #0f8a65" } } }
-      });
-      const express = elements.create("expressCheckout", {
-        buttonHeight:48, layout:{ maxColumns:1, maxRows:3 },
-        paymentMethods:{ applePay:"always", googlePay:"always", link:"auto", amazonPay:"never", paypal:"never", klarna:"never" }
-      });
-      const cardOpts = {
-        layout:"tabs", wallets:{ applePay:"never", googlePay:"never", link:"never" },
-        terms:{ card:"never" },  /* the Club terms and the consent are in this window */
-        fields:{ billingDetails:{ address:{ country:"never" } } }
-      };
-      const p = {stripe, elements, express, card:null, cardOpts, cardEmail:null, shown:amount, mounted:false};
-      express.on("ready", ev=>{ if(!ev.availablePaymentMethods) $("#c3PayBox").classList.add("c3-nowallet"); });
-      express.on("click", ev=>{ if(!C3.leadEmail){ backToEmail(); return; } if(!consentOk()) return; setErr(payErr,false); ev.resolve(); });  /* no resolve = the wallet sheet does not open */
-      express.on("confirm", async ev=>{
-        try{
-          syncAmount(p);
-          const s = await p.elements.submit(); if(s.error){ ev.paymentFailed({reason:"fail"}); setErr(payErr,true,s.error.message||GENERIC); return; }
-          const r = await order();
-          if(r.state !== "pay"){ ev.paymentFailed({reason:"fail"}); handlePay(r); return; }
-          await confirm(p, r);
-        }catch(err){ console.error("[cart] wallet", err); ev.paymentFailed({reason:"fail"}); setErr(payErr,true,GENERIC); }
-      });
-      return p;
-    })().catch(err=>{ console.error("[cart] payment form", err); C3.stripeP = null; return null; });
+    if(!C3.stripeP) C3.stripeP = loadPay().then(()=>window.CheekyPay.start(payHooks))
+      .catch(err=>{ console.error("[cart] payment form", err); C3.stripeP = null; return null; });
     return C3.stripeP;
   }
-  /* the card form is (re)created with the buyer's email as Link's default: without it Link asks for an email inside the form and blocks Pay */
-  function mountStripe(p){
-    if(!p.mounted){ p.mounted = true; p.express.mount("#c3Express"); }
-    const em = C3.leadEmail || C3.email || "";
-    if(p.card && p.cardEmail === em) return;
-    if(p.card) p.card.destroy();
-    p.card = p.elements.create("payment", Object.assign({}, p.cardOpts, em ? {defaultValues:{billingDetails:{email:em}}} : {}));
-    p.card.mount("#c3Card"); p.cardEmail = em;
-  }
-  function syncAmount(p){ const a = totalCents(); if(p.shown !== a){ p.elements.update({amount:a}); p.shown = a; } }
+  function mountStripe(p){ p.mount(); }
+  function syncAmount(p){ p.sync(); }
+  function confirm(p, r){ return p.confirm(r); }
+  /* PAY-END */
 
   async function order(){
     try{
@@ -7274,15 +7247,6 @@ document.querySelectorAll('.mi-anim').forEach(function(e){io.observe(e);});}else
     else if(r.state==="paid") location.href = successUrl(r.ref);
     else if(r.state==="invalid" && r.field==="consent"){ $("#omConsentWrap").classList.add("bad"); setErr($("#omConsentErr"), true, r.message || "Please confirm to continue."); }
     else setErr(payErr, true, r.state==="invalid" || r.state==="error" ? (r.message || GENERIC) : GENERIC);
-  }
-  async function confirm(p, r){
-    const {error} = await p.stripe.confirmPayment({
-      elements:p.elements, clientSecret:r.clientSecret, redirect:"if_required",
-      confirmParams:{ return_url:location.origin+successUrl(r.ref), payment_method_data:{ billing_details:{ address:{ country:"US" } } } }
-    });
-    if(error){ setErr(payErr, true, error.type==="card_error" || error.type==="validation_error" ? error.message : GENERIC); return false; }
-    location.href = successUrl(r.ref);
-    return true;
   }
   consentEl.addEventListener("change", ()=>{ C3.touched = true; if(consentEl.checked){ $("#omConsentWrap").classList.remove("bad"); setErr($("#omConsentErr"),false); } });
   $("#c3Pay").addEventListener("submit", async e=>{

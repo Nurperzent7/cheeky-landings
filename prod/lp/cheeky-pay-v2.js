@@ -1,6 +1,6 @@
 /* Cheeky Form: the cart's payment form for every landing: Stripe wallet buttons (Apple Pay, Google Pay, Link) and the card fields.
-   A published file can never be changed (the server refuses it, browsers cache it forever): copy it to cheeky-pay-v2.js, edit the copy,
-   and change PAY_SRC in the landings. Do not add layout.overflow:"never": it leaves the whole wallet block empty (12-12 and 12-21). */
+   A published file can never be changed (the server refuses it, browsers cache it forever): copy it to the next version, edit the copy,
+   and change PAY_SRC in the landings. A failed check on test uses the version up too. Do not add layout.overflow:"never": it leaves the whole wallet block empty (12-12 and 12-21). */
 (function(){
   "use strict";
   const $ = id => document.getElementById(id);
@@ -79,7 +79,7 @@
         sync();
         const s = await elements.submit(); if(s.error){ failed(code(s.error), s.error.message); return false; }
         const r = await h.order();
-        if(r.state !== "pay"){ if(r.state === "error" || r.state === "invalid" || r.state === "unavailable") h.beacon({e:"payment_error", l:"server_"+r.state}); h.handlePay(r); return false; }
+        if(r.state !== "pay"){ if(r.state !== "paid" && r.state !== "open-app") h.beacon({e:"payment_error", l:code({code:"server_"+r.state})}); h.handlePay(r); return false; }
         const {error} = await stripe.confirmPayment({
           elements, clientSecret:r.clientSecret, redirect:"if_required",
           confirmParams:{ return_url:location.origin+h.successUrl(r.ref), payment_method_data:{ billing_details:{ address:{ country:"US" } } } }
@@ -101,7 +101,7 @@
         card = elements.create("payment", Object.assign({}, cardOpts, em ? {defaultValues:{billingDetails:{email:em}}} : {}));
         card.mount("#c3Card"); cardEmail = em;
       },
-      payByCard(){ h.beacon({e:"payment_started", l:"card"}); return charge(); }
+      payByCard:charge  /* the landing records payment_started itself, before it waits for this form */
     };
   }
   window.CheekyPay = {create};

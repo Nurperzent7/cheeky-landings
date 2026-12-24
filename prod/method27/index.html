@@ -11,7 +11,13 @@
 <link rel="preload" as="font" type="font/woff2" href="/lp/mi-dmsans.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/lp/mi-dmserif.woff2" crossorigin>
 <!-- GTM: paste Google Tag Manager <head> snippet here -->
-<!-- PIXEL: paste Meta Pixel base code here (or load it via GTM) -->
+<script data-meta-pixel>(function(){var ID="902909042510443";
+function ok(){try{return localStorage.getItem("cf_cookie")!=="0"}catch(e){return false}}
+function load(){if(window.__cfPx)return;window.__cfPx=1;
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+fbq("init",ID);}
+if(ok())load();else document.addEventListener("cf:ads-consent",function(){load();fbq("track","PageView")},{once:true});
+})();</script>
 
 <style>@font-face { font-family: inter; src: url("/lp/cm-fonts-inter_latin_400_normal-s-p-08vufg9rbrtqu.woff2") format("woff2"); font-display: swap; font-weight: 400; font-style: normal; }
 @font-face { font-family: inter; src: url("/lp/cm-fonts-inter_latin_500_normal-s-p-037elok7xg7ol.woff2") format("woff2"); font-display: swap; font-weight: 500; font-style: normal; }
@@ -6916,7 +6922,28 @@ html body #lsSticky .lss-cta:not(#_){flex:0 0 auto;min-height:56px;padding:13px 
   color:#fff;font-size:14px;line-height:16px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;cursor:pointer}
 @media (min-width:768px){html body #lsSticky:not(#_){justify-content:center;gap:32px} html body #lsSticky .lss-price:not(#_){flex:0 0 auto}
   html body #lsSticky .lss-now:not(#_){font-size:24px;line-height:24px} html body #lsSticky .lss-cta:not(#_){padding:13px 36px;font-size:15px}}
-</style></head>
+
+/* ls-eve4-2312: Join fills the free space */
+html body #lsSticky .lss-price:not(#_):not(#_){flex:0 0 auto}
+html body #lsSticky .lss-cta:not(#_):not(#_){flex:1 1 auto;min-width:0;text-align:center}
+@media (min-width:768px){html body #lsSticky:not(#_):not(#_){justify-content:center;padding-left:max(24px,calc(50% - 360px));padding-right:max(24px,calc(50% - 360px))}}
+
+/* ls-eve5-2312: one line on the sticky button */
+html body #lsSticky .lss-cta:not(#_):not(#_){white-space:nowrap}
+@media (max-width:359px){html body #lsSticky .lss-cta:not(#_):not(#_){padding-left:10px;padding-right:10px;letter-spacing:0;font-size:12px}}
+</style><script data-ga4>(function(){var ID="G-R88HS3T313";
+function ok(){try{return localStorage.getItem("cf_cookie")!=="0"}catch(e){return false}}
+var on=0,N={InitiateCheckout:"begin_checkout",Lead:"generate_lead",AddToCart:"add_to_cart",AddPaymentInfo:"add_payment_info"};
+window.cfGa=window.cfGa||[];
+function g(){window.cfGa.push(arguments)}
+function load(){if(on)return;on=1;g("js",new Date());g("config",ID,{allow_google_signals:false,allow_ad_personalization_signals:false});
+var t=document.createElement("script");t.async=true;t.src="https://www.googletagmanager.com/gtag/js?id="+ID+"&l=cfGa";document.head.appendChild(t)}
+var d=window.dataLayer=window.dataLayer||[],push=d.push;
+d.push=function(e){try{var n=e&&N[e.event];if(n&&on&&ok()){var p={};if(typeof e.value==="number"){p.value=e.value;p.currency=e.currency||"USD"}
+if(e.content_ids)p.items=[{item_id:String(e.content_ids[0]),item_name:e.content_name,price:e.value,quantity:1}];g("event",n,p)}}catch(x){}return push.apply(d,arguments)};
+document.addEventListener("click",function(ev){var t=ev.target;if(t&&t.closest&&t.closest("[data-cookie-no]"))window["ga-disable-"+ID]=true},true);
+if(ok())load();else document.addEventListener("cf:ads-consent",load,{once:true});
+})();</script></head>
 <body class="bg-⁠surface font-⁠sans text-⁠ink antialiased"><div class="op-top" id="opTop"><div class="promo">
  <div data-when="held"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13M12 8C11 2 5 1 5 5.5 5 8.6 9 8 12 8Zm0 0c1-6 7-7 7-2.5C19 8.6 15 8 12 8Z"/></svg><a class="bonus-link" href="#" id="opcBonusLink"><b id="bannerPDF">Your Plate Guide (PDF)</b><span class="until">expires in</span></a><time class="timer" id="opcTimer" aria-label="Time left for the bonus PDF" datetime="PT900S">15:00</time></div>
  <div data-when="expired" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13M12 8C11 2 5 1 5 5.5 5 8.6 9 8 12 8Zm0 0c1-6 7-7 7-2.5C19 8.6 15 8 12 8Z"/></svg><a href="#" id="opcBonusLink2">Your program includes two PDF guides</a></div>
@@ -6952,7 +6979,7 @@ var d=new Date(),M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct',
 document.querySelectorAll('.mi-date').forEach(function(e){e.textContent=M[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();});
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.35});
 document.querySelectorAll('.mi-anim').forEach(function(e){io.observe(e);});}else{document.querySelectorAll('.mi-anim').forEach(function(e){e.classList.add('in');});}
-})();</script><div id="lsSticky" aria-label="Offer"><div class="lss-price"><div class="lss-now"><span>$27</span><span class="lss-was">$97</span><span class="lss-today">today</span></div><div class="lss-timer">Offer ends in <span id="lssT">15:00</span></div></div><button type="button" class="lss-cta" data-cta="cta_sticky" data-cta-n="8">Join</button></div><script>(function(){
+})();</script><div id="lsSticky" aria-label="Offer"><div class="lss-price"><div class="lss-now"><span>$27</span><span class="lss-was">$97</span><span class="lss-today">today</span></div><div class="lss-timer">Offer ends in <span id="lssT">15:00</span></div></div><button type="button" class="lss-cta" data-cta="cta_sticky" data-cta-n="8">Get Instant Access</button></div><script>(function(){
   /* 23.12 Maxim: sticky bar 1:1 with MBF. Shown once the headline is off screen. 15-minute offer timer kept in the browser
      (as MBF); it stops at 00:00 and does not restart. */
   var bar=document.getElementById("lsSticky"), t=document.getElementById("lssT"), h=document.querySelector("h1");
